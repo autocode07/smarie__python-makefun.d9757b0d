@@ -1138,9 +1138,12 @@ def partial(f,                 # type: Callable
     else:
         @wraps(f, new_sig=new_sig)
         def partial_f(*args, **kwargs):
-            # since the signature does the checking for us, no need to check for redundancy.
-            kwargs.update(preset_kwargs)
-            return f(*itertools.chain(preset_pos_args, args), **kwargs)
+            # Combine preset keyword arguments with new ones (new ones take precedence)
+            combined_kwargs = preset_kwargs.copy()
+            combined_kwargs.update(kwargs)
+    
+            # Call the original function with preset positional args + new args, and combined kwargs
+            return f(*(preset_pos_args + args), **combined_kwargs)
 
     # update the doc.
     # Note that partial_f is generated above with a proper __name__ and __doc__ identical to the wrapped ones
