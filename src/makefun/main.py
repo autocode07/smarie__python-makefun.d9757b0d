@@ -505,26 +505,15 @@ def get_signature_params(s):
     :param s:
     :return:
     """
-    # this ordered dictionary will contain parameters and True/False whether we should use keyword assignment or not
-    params_to_assignment_mode = OrderedDict()
-    for p_name, p in s.parameters.items():
-        if p.kind is Parameter.POSITIONAL_ONLY:
-            params_to_assignment_mode[p_name] = False
-        elif p.kind is Parameter.KEYWORD_ONLY:
-            params_to_assignment_mode[p_name] = True
-        elif p.kind is Parameter.POSITIONAL_OR_KEYWORD:
-            params_to_assignment_mode[p_name] = True
-        elif p.kind is Parameter.VAR_POSITIONAL:
-            # We have to pass all the arguments that were here in previous positions, as positional too.
-            for k in params_to_assignment_mode.keys():
-                params_to_assignment_mode[k] = False
-            params_to_assignment_mode["*" + p_name] = False
-        elif p.kind is Parameter.VAR_KEYWORD:
-            params_to_assignment_mode["**" + p_name] = False
-        else:
-            raise ValueError("Unknown kind: %s" % p.kind)
-
-    return params_to_assignment_mode
+    params_to_kw_assignment_mode = OrderedDict()
+    
+    for param_name, param in s.parameters.items():
+        # VAR_POSITIONAL (*args) parameters cannot be passed as keyword arguments
+        # All other parameter types can be passed as keyword arguments
+        can_be_keyword = param.kind != Parameter.VAR_POSITIONAL
+        params_to_kw_assignment_mode[param_name] = can_be_keyword
+    
+    return params_to_kw_assignment_mode
 
 
 def get_signature_details(s):
