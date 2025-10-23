@@ -435,10 +435,10 @@ def get_signature_from_string(func_sig_str, evaldict):
     # extract function name and parameter names list
     func_name = groups['funcname']
     if func_name is None or func_name == '':
+        func_name_ = func_name
+    else:
         func_name_ = 'dummy'
         func_name = None
-    else:
-        func_name_ = func_name
     # params_str = groups['params']
     # params_names = extract_params_names(params_str)
 
